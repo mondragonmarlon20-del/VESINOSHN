@@ -1,0 +1,137 @@
+{
+  "colonias": [
+    {
+      "id": "bo_el_centro",
+      "nombre": "Bo. El Centro",
+      "ciudad": "Trojes",
+      "depto": "El Paraiso",
+      "activa": true,
+      "colonias_vecinas": ["bo_san_rafael", "bo_las_flores"],
+      "vecinos_count": 0,
+      "posts_count": 0,
+      "fundadores_count": 0
+    },
+    {
+      "id": "bo_san_rafael",
+      "nombre": "Bo. San Rafael",
+      "ciudad": "Trojes",
+      "depto": "El Paraiso",
+      "activa": true,
+      "colonias_vecinas": ["bo_el_centro"],
+      "vecinos_count": 0,
+      "posts_count": 0,
+      "fundadores_count": 0
+    },
+    {
+      "id": "bo_las_flores",
+      "nombre": "Bo. Las Flores",
+      "ciudad": "Trojes",
+      "depto": "El Paraiso",
+      "activa": true,
+      "colonias_vecinas": ["bo_el_centro"],
+      "vecinos_count": 0,
+      "posts_count": 0,
+      "fundadores_count": 0
+    }
+  ],
+  "daily_summaries": [
+    {
+      "id": "bo_el_centro",
+      "colonia_id": "bo_el_centro",
+      "fecha": "2026-05-24",
+      "resumen_texto": "Corte de agua programado y un reporte de robo concentran la atencion del dia en Bo. El Centro.",
+      "top_post_ids": [
+        "seed_alerta_agua_centro",
+        "seed_seguridad_moto_centro",
+        "seed_recomienda_tamales_centro"
+      ]
+    },
+    {
+      "id": "bo_san_rafael",
+      "colonia_id": "bo_san_rafael",
+      "fecha": "2026-05-24",
+      "resumen_texto": "La jornada comunitaria de limpieza lidera la actividad del dia y mantiene movimiento local en San Rafael.",
+      "top_post_ids": [
+        "seed_comunidad_limpieza_san_rafael",
+        "seed_clasificado_refri_san_rafael"
+      ]
+    },
+    {
+      "id": "bo_las_flores",
+      "colonia_id": "bo_las_flores",
+      "fecha": "2026-05-24",
+      "resumen_texto": "La alerta por accidente en la salida a Danli domina el resumen del dia en Las Flores.",
+      "top_post_ids": [
+        "seed_alerta_accidente_flores"
+      ]
+    }
+  ],
+  "posts": [
+    {
+      "id": "seed_alerta_agua_centro",
+      "colonia_id": "bo_el_centro",
+      "colonia_nombre": "Bo. El Centro",
+      "tipo": "alerta",
+      "titulo": "Corte de agua manana",
+      "texto": "Se reporta suspension de agua desde las 8:00 a.m. por reparacion de tuberia principal.",
+      "autor": "Comite de agua",
+      "urgente": true,
+      "estado": "published"
+    },
+    {
+      "id": "seed_seguridad_moto_centro",
+      "colonia_id": "bo_el_centro",
+      "colonia_nombre": "Bo. El Centro",
+      "tipo": "seguridad",
+      "titulo": "Robo reportado anoche",
+      "texto": "Vecinos reportan robo de motocicleta en la calle principal. Mantener portones cerrados.",
+      "autor": "Carlos - Bo. El Centro",
+      "urgente": true,
+      "estado": "published"
+    },
+    {
+      "id": "seed_recomienda_tamales_centro",
+      "colonia_id": "bo_el_centro",
+      "colonia_nombre": "Bo. El Centro",
+      "tipo": "recomienda",
+      "titulo": "Tamales desde las 5 p.m.",
+      "texto": "Venta de tamales caseros frente al parque. Encargos por la tarde.",
+      "autor": "Dona Marta - Bo. El Centro",
+      "urgente": false,
+      "estado": "published"
+    },
+    {
+      "id": "seed_comunidad_limpieza_san_rafael",
+      "colonia_id": "bo_san_rafael",
+      "colonia_nombre": "Bo. San Rafael",
+      "tipo": "comunidad",
+      "titulo": "Jornada de limpieza el sabado",
+      "texto": "Se convoca a vecinos para limpiar cunetas y areas comunes desde las 7:00 a.m.",
+      "autor": "Patronato - Bo. San Rafael",
+      "urgente": false,
+      "estado": "published"
+    },
+    {
+      "id": "seed_clasificado_refri_san_rafael",
+      "colonia_id": "bo_san_rafael",
+      "colonia_nombre": "Bo. San Rafael",
+      "tipo": "clasificado",
+      "titulo": "Se vende refrigeradora usada",
+      "texto": "En buen estado y con envio local. Precio negociable.",
+      "autor": "Ana - Bo. San Rafael",
+      "urgente": false,
+      "estado": "published"
+    },
+    {
+      "id": "seed_alerta_accidente_flores",
+      "colonia_id": "bo_las_flores",
+      "colonia_nombre": "Bo. Las Flores",
+      "tipo": "alerta",
+      "titulo": "Accidente en la salida a Danli",
+      "texto": "Precaucion al circular. Hay congestion y presencia de vecinos apoyando el paso.",
+      "autor": "Luis - Bo. Las Flores",
+      "urgente": true,
+      "estado": "published"
+    }
+  ]
+}

@@ -1,0 +1,299 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isModerator() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.rol in ['admin', 'moderador'];
+    }
+
+    function hasCurrentUserProfile() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function currentUserColoniaId() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.colonia_id;
+    }
+
+    function visibleColoniasForCurrentUser() {
+      let coloniaId = currentUserColoniaId();
+
+      return hasCurrentUserProfile()
+        && coloniaId is string
+        && exists(/databases/$(database)/documents/colonias/$(coloniaId))
+        ? get(/databases/$(database)/documents/colonias/$(coloniaId)).data.colonias_vecinas
+        : [];
+    }
+
+    function canReadColoniaScopedDocument(coloniaId) {
+      return isModerator()
+        || (
+          hasCurrentUserProfile()
+          && coloniaId is string
+          && (
+            coloniaId == currentUserColoniaId()
+            || visibleColoniasForCurrentUser().hasAny([coloniaId])
+          )
+        );
+    }
+
+    function isOwnNotification() {
+      return isSignedIn()
+        && resource.data.uid == request.auth.uid;
+    }
+
+    function isValidModeratorNotificationCreate() {
+      return isModerator()
+        && request.resource.data.keys().hasOnly([
+          'uid',
+          'tipo',
+          'post_id',
+          'colonia_id',
+          'titulo',
+          'cuerpo',
+          'prioridad',
+          'leida',
+          'created_at'
+        ])
+        && request.resource.data.uid is string
+        && request.resource.data.tipo is string
+        && request.resource.data.titulo is string
+        && request.resource.data.cuerpo is string
+        && request.resource.data.prioridad is string
+        && request.resource.data.leida == false;
+    }
+
+    function isValidOwnNotificationUpdate() {
+      let changedKeys = request.resource.data.diff(resource.data).affectedKeys();
+
+      return isOwnNotification()
+        && changedKeys.hasOnly(['leida'])
+        && request.resource.data.leida is bool
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.tipo == resource.data.tipo
+        && request.resource.data.post_id == resource.data.post_id
+        && request.resource.data.colonia_id == resource.data.colonia_id
+        && request.resource.data.titulo == resource.data.titulo
+        && request.resource.data.cuerpo == resource.data.cuerpo
+        && request.resource.data.prioridad == resource.data.prioridad
+        && request.resource.data.created_at == resource.data.created_at;
+    }
+
+    function isValidUserSelfCreate(uid) {
+      return request.resource.data.keys().hasOnly([
+          'uid',
+          'nombre',
+          'apellido',
+          'colonia_id',
+          'colonia_nombre',
+          'ciudad',
+          'depto',
+          'push_tokens',
+          'rol',
+          'estado_cuenta',
+          'nivel_verificacion',
+          'actualizado',
+          'ultimo_login',
+          'creado'
+        ])
+        && request.resource.data.uid == uid
+        && (!request.resource.data.keys().hasAny(['rol'])
+          || request.resource.data.rol == 'vecino')
+        && (!request.resource.data.keys().hasAny(['estado_cuenta'])
+          || request.resource.data.estado_cuenta == 'activa')
+        && (!request.resource.data.keys().hasAny(['nivel_verificacion'])
+          || request.resource.data.nivel_verificacion == 'none')
+        && (!request.resource.data.keys().hasAny(['push_tokens'])
+          || request.resource.data.push_tokens is list);
+    }
+
+    function isValidUserSelfUpdate(uid) {
+      return request.resource.data.keys().hasOnly([
+          'uid',
+          'nombre',
+          'apellido',
+          'colonia_id',
+          'colonia_nombre',
+          'ciudad',
+          'depto',
+          'push_tokens',
+          'rol',
+          'estado_cuenta',
+          'nivel_verificacion',
+          'actualizado',
+          'ultimo_login',
+          'creado'
+        ])
+        && request.resource.data.uid == uid
+        && (!request.resource.data.keys().hasAny(['rol'])
+          || request.resource.data.rol == resource.data.rol)
+        && (!request.resource.data.keys().hasAny(['estado_cuenta'])
+          || request.resource.data.estado_cuenta == resource.data.estado_cuenta)
+        && (
+          !request.resource.data.keys().hasAny(['nivel_verificacion'])
+          || request.resource.data.nivel_verificacion == resource.data.nivel_verificacion
+          || (
+            request.resource.data.nivel_verificacion == 'recibo_pendiente'
+            && resource.data.nivel_verificacion in ['none', 'telefono', 'recibo_pendiente']
+          )
+        )
+        && (!request.resource.data.keys().hasAny(['creado'])
+          || request.resource.data.creado == resource.data.creado)
+        && (!request.resource.data.keys().hasAny(['push_tokens'])
+          || request.resource.data.push_tokens is list);
+    }
+
+    function isValidModeratorUserUpdate() {
+      let changedKeys = request.resource.data.diff(resource.data).affectedKeys();
+
+      return isModerator()
+        && changedKeys.hasOnly(['nivel_verificacion', 'estado_cuenta', 'reputacion_base', 'actualizado'])
+        && request.resource.data.uid == resource.data.uid
+        && (!changedKeys.hasAny(['nivel_verificacion'])
+          || request.resource.data.nivel_verificacion in ['none', 'telefono', 'recibo_pendiente', 'recibo_aprobado'])
+        && (!changedKeys.hasAny(['estado_cuenta'])
+          || request.resource.data.estado_cuenta in ['activa', 'limitada', 'suspendida', 'baneada'])
+        && (!changedKeys.hasAny(['reputacion_base'])
+          || request.resource.data.reputacion_base is int);
+    }
+
+    function isValidReportDrivenPostUpdate() {
+      let changedKeys = request.resource.data.diff(resource.data).affectedKeys();
+
+      return changedKeys.hasOnly(['reportes_count', 'estado'])
+        && request.resource.data.reportes_count is int
+        && resource.data.reportes_count is int
+        && request.resource.data.reportes_count == resource.data.reportes_count + 1
+        && request.resource.data.estado is string
+        && resource.data.estado is string
+        && request.resource.data.estado in ['published', 'under_review']
+        && (
+          request.resource.data.estado == resource.data.estado
+          || (resource.data.estado == 'published' && request.resource.data.estado == 'under_review')
+        );
+    }
+
+    function isValidModeratorPostUpdate() {
+      let changedKeys = request.resource.data.diff(resource.data).affectedKeys();
+
+      return isModerator()
+        && changedKeys.hasOnly(['estado', 'moderado_manual', 'updated_at'])
+        && request.resource.data.estado is string
+        && request.resource.data.estado in ['published', 'hidden']
+        && request.resource.data.moderado_manual == true;
+    }
+
+    function isValidModeratorQueueUpdate() {
+      let changedKeys = request.resource.data.diff(resource.data).affectedKeys();
+
+      return isModerator()
+        && changedKeys.hasOnly(['estado', 'reviewed_at', 'reviewed_by'])
+        && request.resource.data.estado is string
+        && request.resource.data.estado in ['pending_review', 'kept_visible', 'hidden']
+        && request.resource.data.reviewed_by == request.auth.uid;
+    }
+
+    function isValidModeratorReportUpdate() {
+      let changedKeys = request.resource.data.diff(resource.data).affectedKeys();
+
+      return isModerator()
+        && changedKeys.hasOnly(['estado', 'resolved_at', 'resolved_by'])
+        && request.resource.data.estado is string
+        && request.resource.data.estado in ['pending', 'reviewed_no_action', 'reviewed_hidden']
+        && request.resource.data.resolved_by == request.auth.uid;
+    }
+
+    function isOwnReportId(reportId) {
+      return isSignedIn()
+        && reportId.matches('.*__' + request.auth.uid);
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidUserSelfCreate(uid);
+      allow update: if (isOwner(uid) && isValidUserSelfUpdate(uid)) || isValidModeratorUserUpdate();
+      allow delete: if false;
+    }
+
+    match /colonias/{coloniaId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    match /daily_summaries/{summaryId} {
+      allow read: if canReadColoniaScopedDocument(summaryId);
+      allow write: if false;
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if isOwnNotification();
+      allow create: if isValidModeratorNotificationCreate();
+      allow update: if isValidOwnNotificationUpdate();
+      allow delete: if false;
+    }
+
+    match /posts/{postId} {
+      allow read: if canReadColoniaScopedDocument(resource.data.colonia_id);
+      allow create: if isSignedIn()
+        && request.resource.data.uid == request.auth.uid;
+      allow update: if isSignedIn()
+        && (isValidReportDrivenPostUpdate() || isValidModeratorPostUpdate());
+      allow delete: if false;
+    }
+
+    match /reports/{reportId} {
+      allow create: if isSignedIn()
+        && reportId == request.resource.data.post_id + '__' + request.auth.uid
+        && request.resource.data.reporter_uid == request.auth.uid
+        && request.resource.data.post_id is string
+        && request.resource.data.motivo is string;
+      allow read: if isOwnReportId(reportId)
+        && (
+          !exists(/databases/$(database)/documents/reports/$(reportId))
+          || resource.data.reporter_uid == request.auth.uid
+        );
+      allow update: if isValidModeratorReportUpdate();
+      allow delete: if false;
+    }
+
+    match /moderation_queue/{itemId} {
+      allow create: if isSignedIn()
+        && itemId == request.resource.data.post_id + '__' + request.auth.uid
+        && request.resource.data.last_reporter_uid == request.auth.uid
+        && request.resource.data.report_id == itemId
+        && request.resource.data.post_id is string
+        && request.resource.data.uid is string
+        && request.resource.data.post_titulo is string
+        && request.resource.data.post_resumen is string
+        && request.resource.data.motivo_sistema is string
+        && request.resource.data.severidad is string;
+      allow read: if isModerator();
+      allow update: if isValidModeratorQueueUpdate();
+      allow delete: if false;
+    }
+
+    match /admin_audit_logs/{logId} {
+      allow read: if isModerator();
+      allow create: if isModerator()
+        && request.resource.data.actor_uid == request.auth.uid
+        && request.resource.data.action is string
+        && request.resource.data.target_uid is string
+        && request.resource.data.target_type is string
+        && request.resource.data.summary is string;
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

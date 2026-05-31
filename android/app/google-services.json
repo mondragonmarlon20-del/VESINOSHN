@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "112013361180",
+    "project_id": "vecinohn-hn",
+    "storage_bucket": "vecinohn-hn.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:112013361180:android:25726b33e6113d0af85fd9",
+        "android_client_info": {
+          "package_name": "hn.vecino.vecino_hn"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAflTAUm62hdXPXr_WSHaRRh9uJRdQpEMc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

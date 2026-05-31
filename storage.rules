@@ -1,0 +1,45 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isModerator() {
+      return isSignedIn()
+        && firestore.exists(/databases/(default)/documents/users/$(request.auth.uid))
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.rol in ['admin', 'moderador'];
+    }
+
+    function isValidImageUpload() {
+      return request.resource != null
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType in ['image/jpeg', 'image/png', 'image/webp'];
+    }
+
+    match /user_uploads/{uid}/{allPaths=**} {
+      allow read: if isOwner(uid) || isModerator();
+      allow create, update: if isOwner(uid) && isValidImageUpload();
+      allow delete: if isOwner(uid) || isModerator();
+    }
+
+    match /post_uploads/{uid}/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow create, update: if isOwner(uid) && isValidImageUpload();
+      allow delete: if isOwner(uid) || isModerator();
+    }
+
+    match /public/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow write: if isModerator();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "vecinohn-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "seed:firestore": "node scripts/seed_firestore.mjs",
+    "notification:test": "node scripts/send_test_notification.mjs",
+    "alert:push": "node scripts/broadcast_alert_notification.mjs",
+    "summary:push": "node scripts/broadcast_daily_summary_notification.mjs",
+    "user:role": "node scripts/set_user_role.mjs",
+    "reset:pilot": "node scripts/reset_pilot_state.mjs",
+    "pilot:check": "node scripts/pilot_readiness_check.mjs",
+    "pilot:smoke": "node scripts/pilot_smoke_check.mjs",
+    "release:checklist": "node scripts/run_release_checklist.mjs",
+    "release:manual-form": "node scripts/create_push_open_validation_form.mjs",
+    "release:push-open-session": "node scripts/run_push_open_session.mjs",
+    "release:final-summary": "node scripts/generate_release_final_summary.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.7.0"
+  }
+}

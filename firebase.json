@@ -1,0 +1,25 @@
+{
+	"flutter": {
+		"platforms": {
+			"android": {
+				"default": {
+					"projectId": "vecinohn-hn",
+					"appId": "1:112013361180:android:25726b33e6113d0af85fd9",
+					"fileOutput": "android/app/google-services.json"
+				}
+			},
+			"dart": {
+				"lib/firebase_options.dart": {
+					"projectId": "vecinohn-hn",
+					"configurations": {
+						"android": "1:112013361180:android:25726b33e6113d0af85fd9"
+					}
+				}
+			}
+		}
+	},
+	"firestore": {
+		"rules": "firestore.rules",
+		"indexes": "firestore.indexes.json"
+	}
+}
